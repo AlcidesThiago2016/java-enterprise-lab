@@ -229,6 +229,17 @@ entrySet
 - [x] Method References
 - [x] Comparator
 - [x] Repositório genérico em memória
+- [x] Date e Calendar
+- [x] LocalDate
+- [x] LocalTime
+- [x] LocalDateTime
+- [x] OffsetDateTime
+- [x] OffsetTime
+- [x] ChronoUnit
+- [x] DateTimeFormatter
+- [x] Guard Clause
+- [x] Operador ternário
+- [x] Controle de manutenção preventiva
 
 ## Repositório genérico em memória
 
@@ -362,6 +373,49 @@ Os exemplos utilizados neste laboratório são inspirados em problemas reais enc
 A intenção é utilizar esses cenários como base para estudar engenharia de software e desenvolvimento backend de forma aplicada.
 
 ---
+
+## Controle de manutenção preventiva
+
+Implementação de um controle de manutenção preventiva de equipamentos, utilizando critérios de data e horímetro.
+
+### Funcionalidades
+
+- Registro da última manutenção.
+- Registro do horímetro da última manutenção.
+- Cálculo da próxima data de manutenção.
+- Cálculo dos dias restantes.
+- Cálculo das horas trabalhadas e restantes.
+- Identificação automática de manutenção pendente.
+- Tratamento de equipamentos sem manutenção registrada.
+- Filtragem de equipamentos com manutenção pendente.
+- Ordenação por próxima data de manutenção.
+- Contagem de manutenções pendentes.
+- Geração de relatório com datas no padrão brasileiro.
+
+### Conceitos aplicados
+
+- Java Date and Time API (`java.time`).
+- LocalDate.
+- ChronoUnit.
+- DateTimeFormatter.
+- Optional.
+- Guard Clause.
+- Stream API.
+- Comparator.
+- Method References.
+- StringBuilder.
+- Encapsulamento de regras de negócio.
+- Separação de responsabilidades.
+
+### Regras de negócio
+
+Para fins didáticos, a manutenção preventiva é considerada pendente quando:
+
+- O equipamento não possui manutenção registrada.
+- O intervalo de 30 dias é atingido.
+- O intervalo de 500 horas é atingido.
+
+Os intervalos utilizados são ilustrativos e não representam especificações dos fabricantes.
 
 ## Autor
 

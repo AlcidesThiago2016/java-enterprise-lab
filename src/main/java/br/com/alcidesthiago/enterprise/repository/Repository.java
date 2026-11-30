@@ -3,6 +3,7 @@ package br.com.alcidesthiago.enterprise.repository;
 import br.com.alcidesthiago.enterprise.equipamento.Equipamento;
 import br.com.alcidesthiago.enterprise.equipamento.StatusEquipamento;
 
+import java.time.LocalDate;
 import java.util.*;
 
 public class Repository <T extends Equipamento>{
@@ -61,6 +62,30 @@ public class Repository <T extends Equipamento>{
    
    public boolean remove(Long id){
         return registros.remove(id) != null;
+   }
+   
+   public List<T> findPendingMaintenance(){
+        return registros.values()
+            .stream()
+            .filter(Equipamento::isManutencaoPendente)
+            .toList();
+   }
+   
+   public List<T> listByNextMaintenance() {
+        return registros.values()
+            .stream()
+            .sorted(Comparator.comparing(
+                e -> e.calcularProximaManutencao()
+                    .orElse(LocalDate.MIN)
+            ))
+            .toList();
+   }
+   
+   public long countPendingMaintenance(){
+        return registros.values()
+            .stream()
+            .filter(Equipamento::isManutencaoPendente)
+            .count();
    }
     
 }
