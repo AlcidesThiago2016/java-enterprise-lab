@@ -417,6 +417,56 @@ Para fins didáticos, a manutenção preventiva é considerada pendente quando:
 
 Os intervalos utilizados são ilustrativos e não representam especificações dos fabricantes.
 
+## Processamento Concorrente e Thread Safety
+
+Implementação de mecanismos de concorrência em Java aplicados ao domínio de gestão de equipamentos, com experimentos de execução simultânea, integridade de dados e gerenciamento de threads.
+
+### Funcionalidades desenvolvidas
+
+- Execução concorrente de tarefas de manutenção e monitoramento.
+- Comparação entre execução sequencial e concorrente.
+- Simulação e correção de Race Conditions.
+- Controle de atualizações concorrentes do horímetro.
+- Implementação de contadores atômicos.
+- Cadastro concorrente de equipamentos.
+- Prevenção de duplicidade de registros.
+- Criação de objetos sob demanda.
+- Acumulação atômica de horas trabalhadas por equipamento.
+- Estudo de gerenciamento de tarefas com ExecutorService e Thread Pool.
+- Estudo de recuperação de resultados com Callable e Future.
+
+### Conceitos aplicados
+
+- Thread e Runnable
+- Atomicidade e visibilidade de memória
+- Race Condition e Lost Update
+- Mutual Exclusion
+- Synchronized
+- AtomicLong
+- Compare-And-Set (CAS)
+- ConcurrentHashMap
+- putIfAbsent, computeIfAbsent e merge
+- Function e BiFunction
+- ExecutorService e Thread Pool
+- Callable e Future
+- Try-with-resources
+
+### Resultados dos experimentos
+
+| Experimento | Resultado |
+|---|---|
+| Execução sequencial | 5,02 segundos |
+| Execução concorrente | 3,01 segundos |
+| Redução do tempo de execução | 40,04% |
+| Incrementos concorrentes protegidos | 200.000 |
+| Contador atômico | 200.000 operações |
+| Cadastro concorrente | 20.000 equipamentos |
+| Controle de duplicidade | Um registro por ID no experimento |
+| Criação sob demanda | Uma execução da função de criação |
+| Acumulação atômica | 200.000 horas simuladas |
+
+Os experimentos possuem finalidade educacional e demonstram a aplicação de mecanismos de concorrência e integridade de dados em memória na JVM.
+
 ## Autor
 
 Alcides Thiago

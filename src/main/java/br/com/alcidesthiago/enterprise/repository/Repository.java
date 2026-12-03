@@ -5,13 +5,22 @@ import br.com.alcidesthiago.enterprise.equipamento.StatusEquipamento;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 public class Repository <T extends Equipamento>{
     
-    private final Map<Long , T> registros = new HashMap<>();
+    private final Map<Long , T> registros = new ConcurrentHashMap<>();
     
     public void save(T equipamento) {
         registros.put(equipamento.getId(), equipamento);
+    }
+    
+    public boolean saveIfAbsent(T equipamento) {
+        return  registros.putIfAbsent(
+            equipamento.getId(),
+            equipamento
+        ) == null;
     }
     
     public Optional<T> findById(Long id) {
@@ -86,6 +95,10 @@ public class Repository <T extends Equipamento>{
             .stream()
             .filter(Equipamento::isManutencaoPendente)
             .count();
+   }
+   
+   public T findOrCreate(Long id, Function<Long, T> factory){
+        return registros.computeIfAbsent(id, factory);
    }
     
 }

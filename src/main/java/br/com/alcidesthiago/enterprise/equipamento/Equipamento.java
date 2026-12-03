@@ -109,6 +109,10 @@ public class Equipamento {
     public String descricaoOperacional(){
         return "Equipamento de operação";
     }
+    
+    public synchronized void incrementarHorimetro(double horas){
+        this.horimetro += horas;
+    }
 
     public void instalarMotor(Motor motor) {
         this.motor = motor;
