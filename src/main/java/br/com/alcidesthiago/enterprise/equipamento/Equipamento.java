@@ -1,5 +1,7 @@
 package br.com.alcidesthiago.enterprise.equipamento;
 
+import br.com.alcidesthiago.enterprise.exception.InvalidHourMeterException;
+
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
@@ -53,7 +55,7 @@ public class Equipamento {
 
     public void atualizarHorimetro(double novoHorimetro) {
         if (novoHorimetro < this.horimetro) {
-            throw new IllegalArgumentException(
+            throw new InvalidHourMeterException(
                 "O novo horímetro não pode ser menor que o horímetro atual"
             );
         }

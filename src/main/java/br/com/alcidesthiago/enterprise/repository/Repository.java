@@ -2,6 +2,8 @@ package br.com.alcidesthiago.enterprise.repository;
 
 import br.com.alcidesthiago.enterprise.equipamento.Equipamento;
 import br.com.alcidesthiago.enterprise.equipamento.StatusEquipamento;
+import br.com.alcidesthiago.enterprise.exception.DuplicateEquipmentException;
+import br.com.alcidesthiago.enterprise.exception.EquipmentNotFoundException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -53,6 +55,19 @@ public class Repository <T extends Equipamento>{
             .sorted(Comparator.comparingDouble(
                 Equipamento::getHorimetro
             ).reversed()).toList();
+   }
+   
+   public T findByIdOrThrow(Long id) {
+        return findById(id)
+            .orElseThrow(
+                () -> new EquipmentNotFoundException(id)
+            );
+   }
+   
+   public void saveOrThrow(T equipamento) {
+        if (!saveIfAbsent(equipamento)) {
+            throw  new DuplicateEquipmentException(equipamento.getId());
+        }
    }
    
    public List<T> listByName(){

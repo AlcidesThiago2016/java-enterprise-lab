@@ -3,12 +3,17 @@ package br.com.alcidesthiago.enterprise;
 import br.com.alcidesthiago.enterprise.equipamento.Equipamento;
 import br.com.alcidesthiago.enterprise.equipamento.Perfuratriz;
 import br.com.alcidesthiago.enterprise.equipamento.StatusEquipamento;
+import br.com.alcidesthiago.enterprise.exception.DuplicateEquipmentException;
+import br.com.alcidesthiago.enterprise.exception.EquipmentNotFoundException;
+import br.com.alcidesthiago.enterprise.exception.InvalidHourMeterException;
+import br.com.alcidesthiago.enterprise.exception.RepositoryException;
+import br.com.alcidesthiago.enterprise.infrastructure.DatabaseConnection;
 import br.com.alcidesthiago.enterprise.repository.Repository;
+import br.com.alcidesthiago.enterprise.service.EquipmentService;
 import br.com.alcidesthiago.enterprise.tasks.*;
-import service.EquipamentHoursService;
+import br.com.alcidesthiago.enterprise.service.EquipamentHoursService;
 
-import java.time.LocalDate;
-import java.util.List;
+import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -351,6 +356,185 @@ public class Main {
 
         System.out.println("Horas registradas: "
             + hoursService.consultarHoras(1L));
+
+        testarDebugging();
+        testarEquipmentNotFound(repository);
+        testarDuplicateEquipment();
+        testarEquipmentService();
+        testarExceptionChaining();
+        testarTryWithResources();
+
+    }
+
+    private static void testarDebugging(){
+
+        Equipamento equipamento = new Equipamento(
+            100L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1250.0
+        );
+
+        try {
+            equipamento.atualizarHorimetro(500.0);
+        } catch (InvalidHourMeterException e) {
+            System.out.println("Tipo do Erro: " + e.getClass().getSimpleName());
+            System.out.println("Erro: " + e.getMessage());
+        } finally {
+            System.out.println("Operação finalizada.");
+        }
+
+        System.out.println("Horimetro atual: " + equipamento.getHorimetro());
+
+    }
+    
+    private static void testarEquipmentNotFound(
+        Repository<Equipamento> repository){
+
+        System.out.println("----------------------");
+        System.out.println("TESTE EQUIPAMENT NOT FOUND");
+        
+        try {
+            Equipamento encontrado = 
+                repository.findByIdOrThrow(1L);
+
+            System.out.println("Encontrado: "
+                    + encontrado.getNome());
+            
+            Equipamento inexistente = 
+                repository.findByIdOrThrow(999L);
+
+            System.out.println(inexistente.getNome());
+        } catch (EquipmentNotFoundException e) {
+            System.out.println("Tipo do Erro: " 
+                + e.getClass().getSimpleName());
+
+            System.out.println("Erro: " + e.getMessage());
+        }finally {
+            System.out.println("Consulta Finaliza.");
+        }
+    }
+    
+    private static void testarDuplicateEquipment(){
+
+        System.out.println("-----------------");
+        System.out.println("TESTE DUPLICATE EQUIPMENT");
+        
+        Repository<Equipamento> repositoryTeste =
+            new Repository<>();
+        
+        Equipamento equipamento1 = new Equipamento(1L, "EM800/30", "EM800", "CZM", 750.0);
+        Equipamento equipamento2 = new Equipamento(1L, "SANY SR180", "SR180", "SANY", 2500.0);
+        
+        try {
+            repositoryTeste.saveOrThrow(equipamento1);
+            System.out.println("Primeiro cadastro realizado.");
+            
+            repositoryTeste.saveOrThrow(equipamento2);
+            System.out.println("Segundo cadastro realizado.");
+        } catch (DuplicateEquipmentException e) {
+            System.out.println("Tipo do Erro: " + e.getClass().getSimpleName());
+
+            System.out.println("Erro: " + e.getMessage());
+        } finally {
+            System.out.println("Cadastro finalizado.");
+        }
+
+        System.out.println("Total cadastro: "
+                + repositoryTeste.listAll().size());
+        
+        repositoryTeste.listAll()
+            .forEach(e -> System.out.println(
+                    "Equipamento preservado: " + e.getNome()
+            ));
+    }
+    
+    private static void testarEquipmentService(){
+        System.out.println("----------------");
+        System.out.println("TESTE SERVICE LAYER");
+        
+        Repository<Equipamento> repository =
+            new Repository<>();
+
+        EquipmentService service = new EquipmentService(repository);
+        
+        Equipamento equipamento = new Equipamento(1L, "EM800/30", "EM800", "CZM", 1250.0);
+        
+        service.cadastrar(equipamento);
+        
+        try {
+            service.atualizarHorimetro(1L, 1500.0);
+
+            System.out.println("Horimetro atualizado: "
+                + service.buscarPorId(1L).getHorimetro());
+            service.atualizarHorimetro(1L, 500.0);
+        } catch (InvalidHourMeterException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+        
+        try {
+            service.buscarPorId(999L);
+        } catch (EquipmentNotFoundException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+        
+        try {
+            service.cadastrar(equipamento);
+        } catch (DuplicateEquipmentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+
+        System.out.println("Horimetro final: "
+            + service.buscarPorId(1L).getHorimetro());
+
+        System.out.println("Total de equipamentos: "
+            + service.listarTodos().size());
+    }
+    
+    private static void simularConsultaBanco() {
+        try {
+            throw  new SQLException(
+                "Falha de conexão com o banco de dados"
+            );
+        }catch (SQLException e){
+            throw new RepositoryException(
+                "Não foi possível consultar os equipamentos.",
+                e
+            );
+        }
+    }
+    
+    private static void testarExceptionChaining(){
+        System.out.println("--------------------");
+        System.out.println("TESTAR EXCEPTION CHAINING");
+        
+        try {
+            simularConsultaBanco();
+        } catch (RepositoryException e) {
+            System.out.println("Tipo de erro: "
+                + e.getClass().getSimpleName());
+
+            System.out.println("Messagem: "
+                + e.getMessage());
+
+            System.out.println("Tipo da causa: "
+                + e.getCause().getClass().getSimpleName());
+
+            System.out.println("Causa original: "
+                + e.getCause().getMessage());
+        }
+    }
+    
+    private static void testarTryWithResources(){
+        System.out.println("--------------------");
+        System.out.println("TESTAR TRY WITH RESOURCES");
+        
+        try (DatabaseConnection connection = new DatabaseConnection()) {
+            connection.executarConsulta();
+        } catch (Exception e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+        System.out.println("Operação finalizada.");
     }
 }
-

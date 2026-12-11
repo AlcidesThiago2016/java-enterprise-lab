@@ -4,10 +4,16 @@
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/equipamento/Motor.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/equipamento/Perfuratriz.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/equipamento/StatusEquipamento.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/exception/DuplicateEquipmentException.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/exception/EquipmentNotFoundException.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/exception/InvalidHourMeterException.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/exception/RepositoryException.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/infrastructure/DatabaseConnection.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/repository/Repository.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/service/EquipamentHoursService.java
+/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/service/EquipmentService.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/tasks/AtomicCounter.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/tasks/EquipamentRegistrationTask.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/tasks/HourUpdateTask.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/tasks/MaintenanceTask.java
 /Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/br/com/alcidesthiago/enterprise/tasks/MonitoringTask.java
-/Users/thiago/IdeaProjects/java-enterprise-lab/src/main/java/service/EquipamentHoursService.java
