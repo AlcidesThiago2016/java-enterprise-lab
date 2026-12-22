@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Layered-green)
 
-Laboratório prático de desenvolvimento backend com Java 21, orientado à consolidação de fundamentos da linguagem, engenharia de software, arquitetura, concorrência, tratamento de exceções e boas práticas de desenvolvimento aplicadas a cenários empresariais.
+Laboratório prático de desenvolvimento backend com Java 21, orientado à consolidação de fundamentos da linguagem, engenharia de software, arquitetura, concorrência, tratamento de exceções, princípios SOLID, padrões de projeto e boas práticas de desenvolvimento aplicadas a cenários empresariais.
 
 O projeto evolui incrementalmente, partindo de Java puro até a construção de aplicações empresariais utilizando Spring Boot, persistência de dados, segurança, mensageria, observabilidade e inteligência artificial.
 
@@ -61,7 +61,16 @@ Atualmente, o projeto utiliza Java puro, sem dependência de frameworks de aplic
 | Debugging e tratamento de exceções | Estudado |
 | Custom Exceptions | Implementado |
 | Service Layer | Implementado |
-| Dependency Injection | Implementado manualmente |
+| Dependency Injection | Implementado manualmente por construtor |
+| Fundamentos da Web, HTTP e APIs REST | Estudado |
+| DTOs e Mapper | Implementados e validados |
+| Annotations e Reflection | Implementadas e validadas |
+| Auditoria de operações | Implementada e validada (simulação em console) |
+| Princípios SOLID | Aplicados em exercícios práticos |
+| Clean Code | Praticado incrementalmente |
+| Strategy Pattern | Implementado e validado |
+| Abstração de repositório (DIP) | Implementada e validada com o repositório original |
+| Segundo repositório (ArrayList) | Exercício proposto; validação comparativa pendente |
 | Gerenciamento de recursos | Implementado em simulação |
 | Testes automatizados | Planejado |
 | Spring Boot | Planejado |
@@ -84,6 +93,8 @@ Atualmente, o projeto utiliza Java puro, sem dependência de frameworks de aplic
 | Java Date and Time API | Manipulação de datas e horários |
 | Java Concurrency API | Processamento concorrente |
 | Java Exception API | Tratamento e propagação de falhas |
+| Java Records | Representação de DTOs |
+| Java Reflection API | Inspeção de annotations e execução de métodos |
 
 ---
 
@@ -93,10 +104,21 @@ O projeto está evoluindo para uma arquitetura em camadas, com separação entre
 
 ```mermaid
 flowchart TD
-    A[Presentation - Main] --> B[Service Layer]
-    B --> C[Domain - Equipamento]
-    B --> D[Repository]
+    A[Presentation - Main] --> B[EquipmentService]
+    A --> DTO[DTOs e EquipmentMapper]
+    DTO --> C[Domain - Equipamento]
+    B --> C
+    B --> I[EquipmentRepository - Interface]
+    D[Repository] -. realiza contrato .-> I
     D --> E[ConcurrentHashMap]
+    L[ListEquipmentRepository - validação pendente] -. realiza contrato .-> I
+    L --> AL[ArrayList]
+    C --> S[MaintenanceStrategy]
+    ST[Estratégias concretas] -. implementam .-> S
+    A --> R[MaintenanceReportGenerator]
+    R --> C
+    A --> AU[AuditExecutor]
+    AU -. invocação reflexiva .-> B
     A --> F[Concurrent Tasks]
     F --> D
     C -.-> G[Custom Exceptions]
@@ -111,7 +133,12 @@ flowchart TD
 | Presentation | Entrada da aplicação e execução dos experimentos |
 | Domain | Entidades, comportamentos e regras de negócio |
 | Service | Coordenação das operações e casos de uso |
-| Repository | Armazenamento e recuperação de equipamentos |
+| Repository | Contrato de armazenamento e recuperação de equipamentos |
+| DTO / Mapper | Representação de entrada e saída e conversão de objetos |
+| Maintenance | Políticas de manutenção intercambiáveis |
+| Operation | Contratos específicos de perfuração e transporte |
+| Report | Geração de relatórios operacionais |
+| Annotation / Audit | Metadados e execução auditada de operações |
 | Tasks | Execução de tarefas concorrentes |
 | Exception | Representação de falhas específicas |
 | Infrastructure | Simulação de recursos externos |
@@ -126,6 +153,10 @@ flowchart TD
 - Service Layer Pattern.
 - Dependency Injection.
 - Programação orientada a interfaces.
+- SOLID (SRP, OCP, LSP, ISP e DIP).
+- Strategy Pattern.
+- DTO e Mapper.
+- Auditoria manual por Reflection.
 - Propagação controlada de exceções.
 - Atomicidade de operações específicas.
 
@@ -151,7 +182,38 @@ java-enterprise-lab
 │               │   └── StatusEquipamento.java
 │               │
 │               ├── repository
-│               │   └── Repository.java
+│               │   ├── EquipmentRepository.java
+│               │   ├── Repository.java
+│               │   └── ListEquipmentRepository.java*
+│               │
+│               ├── maintenance
+│               │   ├── MaintenanceStrategy.java
+│               │   ├── StandardMaintenanceStrategy.java
+│               │   ├── DrillingMaintenanceStrategy.java
+│               │   ├── TruckMaintenanceStrategy.java
+│               │   └── GeneratorMaintenanceStrategy.java
+│               │
+│               ├── operacao
+│               │   ├── OperacaoPerfuracao.java
+│               │   └── OperacaoTransporte.java
+│               │
+│               ├── dto
+│               │   ├── EquipmentRequest.java
+│               │   ├── EquipmentResponse.java
+│               │   └── HourMeterUpdateRequest.java
+│               │
+│               ├── mapper
+│               │   └── EquipmentMapper.java
+│               │
+│               ├── annotation
+│               │   ├── BusinessService.java
+│               │   └── Auditable.java
+│               │
+│               ├── audit
+│               │   └── AuditExecutor.java
+│               │
+│               ├── report
+│               │   └── MaintenanceReportGenerator.java
 │               │
 │               ├── service
 │               │   ├── EquipmentService.java
@@ -179,7 +241,7 @@ java-enterprise-lab
 └── README.md
 ```
 
-A estrutura representa a organização lógica dos principais componentes desenvolvidos. A padronização definitiva dos pacotes, nomes de classes e separação dos experimentos permanece como atividade de evolução.
+A estrutura representa a organização lógica dos principais componentes desenvolvidos e do exercício de extensão indicado com asterisco (*). A criação ou execução comparativa de ListEquipmentRepository ainda não foi confirmada. A padronização definitiva dos pacotes, nomes de classes e separação dos experimentos permanece como atividade de evolução.
 
 ---
 
@@ -200,8 +262,7 @@ Equipamento
 ├── motor
 ├── dataUltimaManutencao
 ├── horimetroUltimaManutencao
-├── intervaloManutencaoDias
-└── intervaloManutencaoHoras
+└── maintenanceStrategy
 ```
 
 ### Herança e composição
@@ -212,6 +273,29 @@ classDiagram
     Equipamento <|-- Caminhao
     Equipamento --> Motor
     Equipamento --> StatusEquipamento
+    Equipamento --> MaintenanceStrategy
+    MaintenanceStrategy <|.. StandardMaintenanceStrategy
+    MaintenanceStrategy <|.. DrillingMaintenanceStrategy
+    MaintenanceStrategy <|.. TruckMaintenanceStrategy
+    MaintenanceStrategy <|.. GeneratorMaintenanceStrategy
+    OperacaoPerfuracao <|.. Perfuratriz
+    OperacaoTransporte <|.. Caminhao
+
+    class MaintenanceStrategy {
+        <<interface>>
+        getIntervaloHoras()
+        getIntervaloDias()
+    }
+
+    class OperacaoPerfuracao {
+        <<interface>>
+        simularPerfuracao()
+    }
+
+    class OperacaoTransporte {
+        <<interface>>
+        simularTransporte()
+    }
 
     class Equipamento {
         Long id
@@ -462,7 +546,8 @@ Conceitos complementares:
 Implementação de um repositório utilizando Generics, Bounded Generics, Optional, Stream API e estruturas concorrentes.
 
 ```java
-public class Repository<T extends Equipamento> {
+public class Repository<T extends Equipamento>
+        implements EquipmentRepository<T> {
 
     private final Map<Long, T> registros =
             new ConcurrentHashMap<>();
@@ -553,7 +638,7 @@ public T findOrCreate(
 - Custom Exceptions.
 - DRY.
 
-A persistência permanece em memória, preparando a evolução para Spring Data JPA e PostgreSQL.
+O contrato `EquipmentRepository<T>` desacopla a camada de serviço da implementação concreta. A persistência permanece em memória, preparando a evolução para Spring Data JPA e PostgreSQL. A alternativa baseada em ArrayList foi proposta para demonstrar a substituição de implementações e aguarda validação comparativa.
 
 ---
 
@@ -609,17 +694,27 @@ Implementação de mecanismos de acompanhamento da manutenção preventiva dos e
 - Filtragem de equipamentos.
 - Ordenação por próxima manutenção.
 - Contagem de manutenções pendentes.
-- Geração de relatório operacional.
+- Geração de relatório operacional em componente dedicado (MaintenanceReportGenerator).
+- Políticas de manutenção configuráveis por estratégia.
 
 ### Regras de manutenção
 
 Para fins didáticos, a manutenção preventiva é considerada pendente quando:
 
 - Não existe manutenção registrada.
-- O intervalo de 30 dias é atingido.
-- O intervalo de 500 horas é atingido.
+- O intervalo de dias definido pela estratégia de manutenção é atingido ou ultrapassado.
+- O intervalo de horas definido pela estratégia de manutenção é atingido ou ultrapassado.
 
-Basta que um dos critérios aplicáveis seja atendido para que a manutenção seja considerada pendente.
+Basta que um dos critérios aplicáveis seja atendido para que a manutenção seja considerada pendente. O comportamento padrão permanece em 500 horas ou 30 dias.
+
+| Estratégia | Intervalo de horas | Intervalo de dias |
+|---|---:|---:|
+| StandardMaintenanceStrategy | 500 | 30 |
+| DrillingMaintenanceStrategy | 500 | 30 |
+| TruckMaintenanceStrategy | 250 | 60 |
+| GeneratorMaintenanceStrategy | 200 | 15 |
+
+O equipamento recebe a política pelo construtor e consulta a interface `MaintenanceStrategy` para calcular a próxima manutenção e as horas restantes. A definição das políticas fica nas implementações concretas.
 
 ### Exemplo
 
@@ -938,7 +1033,7 @@ Introdução de uma camada de serviço responsável pela coordenação das opera
 sequenceDiagram
     participant M as Main
     participant S as EquipmentService
-    participant R as Repository
+    participant R as EquipmentRepository
     participant E as Equipamento
 
     M->>S: atualizarHorimetro(id, horas)
@@ -962,10 +1057,10 @@ Responsável por coordenar operações de cadastro, consulta, manutenção e atu
 ```java
 public class EquipmentService {
 
-    private final Repository<Equipamento> repository;
+    private final EquipmentRepository<Equipamento> repository;
 
     public EquipmentService(
-            Repository<Equipamento> repository) {
+            EquipmentRepository<Equipamento> repository) {
 
         this.repository = repository;
     }
@@ -1001,7 +1096,7 @@ public class EquipmentService {
 
 ### Dependency Injection
 
-O repositório é recebido externamente através do construtor.
+O repositório é recebido externamente através do construtor. Inicialmente o serviço recebia a classe concreta Repository. Com a aplicação do DIP, passou a depender do contrato EquipmentRepository, mantendo a injeção por construtor.
 
 Essa abordagem permite:
 
@@ -1009,6 +1104,7 @@ Essa abordagem permite:
 - Reduzir a responsabilidade pela criação de objetos.
 - Facilitar a evolução da arquitetura.
 - Preparar a aplicação para testes automatizados.
+- Permitir a substituição de implementações compatíveis com o contrato.
 - Preparar a integração futura com Spring Boot.
 
 ### Resultados da validação
@@ -1172,7 +1268,288 @@ A classe representa uma simulação didática, sem conexão efetiva com banco de
 
 ---
 
-## 18. Roadmap de desenvolvimento
+## 18. Fundamentos da Web, HTTP e preparação de APIs REST
+
+Estudo do modelo cliente-servidor e dos fundamentos necessários para desenvolver APIs REST com Spring Boot.
+
+### Conteúdos estudados
+
+- Funcionamento da Web.
+- Protocolo HTTP, requisições e respostas.
+- Métodos HTTP e códigos de status.
+- Recursos e endpoints REST.
+- Representação de dados em JSON.
+- Separação de responsabilidades entre domínio, serviço e futura camada de apresentação HTTP.
+
+### DTOs (Data Transfer Objects)
+
+Introdução de objetos específicos para representar dados de entrada e saída, utilizando records do Java.
+
+| DTO | Finalidade |
+|---|---|
+| EquipmentRequest | Dados de entrada para cadastro de equipamentos |
+| EquipmentResponse | Dados de saída para o consumidor |
+| HourMeterUpdateRequest | Dados de entrada para atualização do horímetro |
+
+### EquipmentMapper
+
+O mapper concentra a conversão entre a entidade de domínio e seus DTOs.
+
+- `toEntity()`: transforma uma solicitação de cadastro em uma entidade.
+- `toResponse()`: transforma uma entidade em uma representação de saída.
+
+### Resultado validado
+
+```text
+TESTAR DTO E MAPPER
+Request: EquipmentRequest[id=1, nome=EM800/30, modelo=EM800, fabricante=CZM, horimetro=1250.0]
+Response: EquipmentResponse[id=1, nome=EM800/30, modelo=EM800, fabricante=CZM, horimetro=1500.0, status=ATIVO]
+Nome: EM800/30
+Horimetro: 1500.0
+```
+
+A estrutura está preparada para receber controllers REST. Ainda não existe servidor HTTP ou API REST executando nesta etapa.
+
+---
+
+## 19. Annotations, Reflection e auditoria
+
+Implementação de annotations personalizadas para associar metadados a classes e métodos e explorar a Reflection API do Java.
+
+### Componentes
+
+| Componente | Responsabilidade |
+|---|---|
+| BusinessService | Identificar e descrever uma classe de serviço |
+| Auditable | Identificar uma ação que poderá ser auditada |
+| AuditExecutor | Consultar metadados, executar um método por Reflection e registrar o resultado da operação |
+
+As annotations foram disponibilizadas em tempo de execução para permitir sua leitura via Reflection.
+
+### Operações auditáveis
+
+- CADASTRAR_EQUIPAMENTO.
+- ATUALIZAR_HORIMETRO.
+- REGISTRAR_MANUTENCAO.
+
+### Fluxo da auditoria
+
+```mermaid
+sequenceDiagram
+    participant M as Main
+    participant A as AuditExecutor
+    participant S as EquipmentService
+
+    M->>A: executar operação auditável
+    A->>A: buscar método e annotation
+    A->>A: registrar início e data
+    A->>S: invocar método por Reflection
+
+    alt Operação válida
+        S-->>A: retorno
+        A-->>M: sucesso
+    else Operação inválida
+        S-->>A: exceção
+        A->>A: identificar causa original
+        A-->>M: propagar exceção de negócio
+    end
+```
+
+### Resultado validado
+
+```text
+[AUDITORIA] Inicio: CADASTRAR_EQUIPAMENTO
+[AUDITORIA] Sucesso: CADASTRAR_EQUIPAMENTO
+[AUDITORIA] Inicio: ATUALIZAR_HORIMETRO
+[AUDITORIA] Sucesso: ATUALIZAR_HORIMETRO
+[AUDITORIA] Inicio: ATUALIZAR_HORIMETRO
+[AUDITORIA] Falha: O novo horímetro não pode ser menor que o horímetro atual
+Erro tratado: O novo horímetro não pode ser menor que o horímetro atual
+Horimetro final: 1500.0
+```
+
+### Conceitos aplicados
+
+- Annotations personalizadas.
+- Retenção de metadados em tempo de execução.
+- Reflection API.
+- Inspeção de classes e métodos.
+- Invocação reflexiva.
+- Tratamento de InvocationTargetException e propagação da causa original.
+- Separação de responsabilidades.
+- Fundamentos de preocupações transversais (cross-cutting concerns).
+
+A auditoria atual depende da chamada explícita a AuditExecutor e produz registros no console. Ela prepara o estudo de AOP, sem representar interceptação automática, trilha de auditoria persistida ou logging estruturado.
+
+---
+
+## 20. SOLID, Clean Code e Design Patterns
+
+Aplicação incremental de princípios de engenharia de software ao domínio de equipamentos, mantendo os comportamentos existentes e preparando a evolução para Spring Boot.
+
+### Visão geral dos princípios
+
+| Princípio | Aplicação no laboratório | Validação |
+|---|---|---|
+| SRP — Single Responsibility | MaintenanceReportGenerator | Relatório gerado com total e pendências |
+| OCP — Open/Closed | MaintenanceStrategy e novas estratégias concretas | Gerador adicionado sem alterar a entidade |
+| LSP — Liskov Substitution | Equipamento, Perfuratriz e Caminhao | Contrato de atualização do horímetro preservado |
+| ISP — Interface Segregation | OperacaoPerfuracao e OperacaoTransporte | Operações específicas executadas |
+| DIP — Dependency Inversion | EquipmentService e EquipmentRepository | Cadastro, atualização e consulta via abstração |
+
+### SRP — Responsabilidade única
+
+A construção do relatório de manutenção foi extraída para `MaintenanceReportGenerator`, responsável pela organização e formatação dos dados recebidos.
+
+A entidade mantém as regras de negócio de manutenção e o serviço coordena as operações. A geração do relatório fica em uma classe dedicada.
+
+Cenário validado: relatório com dois equipamentos, ambos com manutenção pendente (um por atingir o limite de horas e outro por ausência de manutenção registrada).
+
+### OCP — Aberto para extensão e fechado para modificação
+
+Introdução de políticas intercambiáveis por meio do Strategy Pattern.
+
+```java
+public interface MaintenanceStrategy {
+
+    double getIntervaloHoras();
+
+    long getIntervaloDias();
+}
+```
+
+O equipamento recebe essa dependência no construtor, preservando a estratégia padrão para os construtores utilizados nos exercícios anteriores.
+
+```java
+public double calcularHorasRestantes() {
+
+    return maintenanceStrategy.getIntervaloHoras()
+            - calcularHorasTrabalhadas();
+}
+```
+
+O trecho ilustra a regra de cálculo quando existe manutenção registrada. Os tratamentos de ausência de registro permanecem conforme o contrato da entidade.
+
+A criação de GeneratorMaintenanceStrategy demonstrou que uma nova política pode ser adicionada sem alterar os cálculos existentes.
+
+**Resultado validado com 300 horas trabalhadas:**
+
+| Equipamento | Limite de horas | Horas restantes | Manutenção pendente |
+|---|---:|---:|---|
+| EM800/30 | 500 | 200 | Não |
+| VW 26220 | 250 | -50 | Sim |
+| Gerador 150 KVA | 200 | -100 | Sim |
+
+Os intervalos são ilustrativos. No exercício, a estratégia é fornecida explicitamente ao instanciar os equipamentos; a associação automática da política por tipo de equipamento ainda pode ser evoluída.
+
+### LSP — Substituição de Liskov
+
+Validação de um contrato compartilhado pelas classes Equipamento, Perfuratriz e Caminhao.
+
+| Comportamento | Equipamento | Perfuratriz | Caminhao |
+|---|---|---|---|
+| Atualizar de 1000 para 1500 horas | Permitido | Permitido | Permitido |
+| Reduzir de 1500 para 1000 horas | Rejeitado | Rejeitado | Rejeitado |
+| Horímetro final | 1500 | 1500 | 1500 |
+
+As três implementações preservaram a regra de negócio e o estado do objeto após a tentativa inválida. O experimento valida esse contrato específico; a substituibilidade dos demais comportamentos poderá ser verificada com testes adicionais.
+
+### ISP — Segregação de interfaces
+
+Separação dos contratos relativos às diferentes capacidades operacionais dos equipamentos.
+
+```java
+public interface OperacaoPerfuracao {
+
+    String simularPerfuracao();
+}
+```
+
+```java
+public interface OperacaoTransporte {
+
+    String simularTransporte();
+}
+```
+
+Perfuratriz implementa OperacaoPerfuracao e Caminhao implementa OperacaoTransporte. Os consumidores dependem somente da interface correspondente à operação que utilizam.
+
+```text
+TESTE INTERFACE SEGREGATION PRINCIPLE
+SANY SR180- Executando Perfuração
+VW 26220 - Transportando materiais
+```
+
+As operações são simulações textuais, sem controle de máquinas reais.
+
+### DIP — Inversão de dependência
+
+Extração do contrato de armazenamento utilizado por EquipmentService.
+
+```java
+public interface EquipmentRepository<T extends Equipamento> {
+
+    void saveOrThrow(T equipamento);
+
+    T findByIdOrThrow(Long id);
+
+    List<T> listAll();
+
+    long countPendingMaintenance();
+}
+```
+
+Injeção da abstração por construtor:
+
+```java
+private final EquipmentRepository<Equipamento> repository;
+
+public EquipmentService(
+        EquipmentRepository<Equipamento> repository) {
+
+    this.repository = repository;
+}
+```
+
+```text
+TESTE DEPENDENCY INVERSION PRINCIPLE
+Equipamento: EM800/30
+Horimetro: 1500.0
+Total: 1
+```
+
+O teste confirmou a operação do serviço utilizando a abstração com o repositório original.
+
+A segunda implementação, ListEquipmentRepository, foi proposta utilizando ArrayList para estudo da substituição de dependências. A execução comparativa com as duas implementações ainda aguarda confirmação; o armazenamento principal permanece ConcurrentHashMap.
+
+### Padrões e práticas de design
+
+| Padrão ou prática | Aplicação | Situação |
+|---|---|---|
+| Strategy (GoF) | Políticas de manutenção | Implementado e validado |
+| Repository | Abstração de armazenamento | Implementado |
+| Service Layer | Coordenação de casos de uso | Implementado |
+| Dependency Injection | Fornecimento de dependências por construtor | Implementado |
+| DTO | Representação de dados de entrada e saída | Implementado |
+| Mapper | Conversão entre DTOs e entidades | Implementado |
+| Separação de responsabilidades | Relatórios, auditoria, domínio e serviço | Praticada |
+
+### Clean Code
+
+- Nomes que expressam as intenções do domínio.
+- Encapsulamento de invariantes e validações.
+- Guard Clauses para condições antecipadas.
+- Métodos com responsabilidades bem definidas.
+- Redução de duplicidade e valores fixos.
+- Contratos explícitos por meio de interfaces.
+- Exceções específicas de domínio.
+- Refatoração incremental com preservação de comportamento.
+
+A padronização completa de nomenclaturas, a redução da classe Main e a cobertura por testes automatizados permanecem como atividades futuras.
+
+---
+
+## 21. Roadmap de desenvolvimento
 
 ### Fundamentos de Java
 
@@ -1294,9 +1671,22 @@ A classe representa uma simulação didática, sem conexão efetiva com banco de
 - [x] Separation of Concerns
 - [x] Encapsulamento de regras de negócio
 - [x] DRY
-- [ ] SOLID
-- [ ] Design Patterns
-- [ ] Clean Code
+- [x] SOLID — exercícios práticos dos cinco princípios
+- [x] SRP — gerador de relatórios
+- [x] OCP — extensão de estratégias
+- [x] LSP — contrato do horímetro
+- [x] ISP — interfaces operacionais
+- [x] DIP — serviço dependente de abstração
+- [x] Strategy Pattern
+- [x] Fundamentos de Clean Code aplicados
+- [x] DTOs com Java Records
+- [x] Mapper
+- [x] Annotations personalizadas
+- [x] Reflection
+- [x] Auditoria manual de operações
+- [ ] Validação comparativa com ListEquipmentRepository
+- [ ] Refatoração e padronização completa de Clean Code
+- [ ] Outros Design Patterns (Factory, Singleton, Decorator e Facade)
 - [ ] Clean Architecture
 - [ ] Hexagonal Architecture
 - [ ] Domain-Driven Design
@@ -1309,9 +1699,21 @@ A classe representa uma simulação didática, sem conexão efetiva com banco de
 - [ ] Idempotência
 - [ ] Architecture Decision Records
 
+### Web e HTTP
+
+- [x] Fundamentos da Web
+- [x] Protocolo HTTP
+- [x] Introdução ao desenvolvimento de APIs REST
+- [x] DTOs e Mapper em Java puro
+- [ ] API REST funcional com Spring Web
+
 ### Testes e qualidade
 
-- [ ] JUnit 5
+- [ ] JUnit 5 — próxima etapa
+- [ ] Arrange, Act, Assert (AAA)
+- [ ] Assertions e assertThrows()
+- [ ] Ciclo de vida dos testes
+- [ ] Testes parametrizados
 - [ ] Mockito
 - [ ] Testes unitários
 - [ ] Testes de integração
@@ -1333,7 +1735,7 @@ A classe representa uma simulação didática, sem conexão efetiva com banco de
 - [ ] Spring Actuator
 - [ ] Spring AI
 - [ ] APIs REST
-- [ ] DTOs
+- [ ] DTOs integrados aos controllers REST
 - [ ] OpenAPI e Swagger
 - [ ] Tratamento global com Controller Advice
 
@@ -1422,7 +1824,7 @@ A classe representa uma simulação didática, sem conexão efetiva com banco de
 
 ---
 
-## 19. Estratégia de evolução
+## 22. Estratégia de evolução
 
 ```mermaid
 flowchart TD
@@ -1432,8 +1834,12 @@ flowchart TD
     D --> E[Date and Time API]
     E --> F[Concorrencia]
     F --> G[Tratamento de Excecoes]
-    G --> H[Testes Automatizados]
+    G --> Q[HTTP, DTOs, Annotations e Reflection]
+    Q --> R[SOLID, Clean Code e Strategy]
+    R --> H[JUnit 5 - testes iniciais]
     H --> I[Spring Boot e APIs REST]
+    H --> U[Mockito e testes automatizados]
+    I --> U
     I --> J[PostgreSQL e Persistencia]
     J --> K[Seguranca]
     K --> L[Arquitetura de Software]
@@ -1443,7 +1849,20 @@ flowchart TD
     O --> P[Inteligencia Artificial]
 ```
 
-A sequência poderá ser ajustada conforme a evolução dos estudos e dos conteúdos apresentados no bootcamp.
+A sequência poderá ser ajustada conforme a evolução dos estudos e dos conteúdos apresentados no bootcamp. A próxima etapa combina os primeiros testes com JUnit 5 e a introdução ao Spring Boot. Mockito e testes adicionais serão introduzidos conforme a evolução da aplicação.
+
+### Próximo módulo — Spring Boot e APIs REST
+
+| Etapa | Conteúdo | Aplicação planejada |
+|---|---|---|
+| 1 | JUnit 5 | Testes das regras de horímetro e demais comportamentos do domínio |
+| 2 | Spring Boot e primeira API REST | Controllers para cadastro, consulta, atualização e manutenção |
+| 3 | Spring Data | Persistência com PostgreSQL e evolução do contrato de repositório |
+| 4 | Spring Security | Autenticação e autorização |
+| 5 | Spring Cloud OpenFeign | Integração com serviços externos |
+| 6 | API inteligente | Exploração de reconhecimento de fala e IA aplicada ao domínio |
+
+As tecnologias de infraestrutura e funcionalidades descritas nesta tabela são objetivos futuros. A migração para persistência real precisará tratar explicitamente o ciclo de vida e a gravação das entidades; as alterações de objetos em memória não equivalem automaticamente a atualizações persistidas.
 
 Cada etapa segue uma metodologia de aprendizado:
 
@@ -1459,7 +1878,7 @@ Cada etapa segue uma metodologia de aprendizado:
 
 ---
 
-## 20. Como executar o projeto
+## 23. Como executar o projeto
 
 ### Pré-requisitos
 
@@ -1507,7 +1926,7 @@ Também é possível executar a classe Main diretamente pelo IntelliJ IDEA.
 
 ---
 
-## 21. Qualidade e validação
+## 24. Qualidade e validação
 
 Até o momento, os experimentos foram validados manualmente através da execução da aplicação e da comparação entre resultados esperados e observados.
 
@@ -1523,6 +1942,18 @@ Os principais cenários incluem:
 - Propagação de exceções.
 - Preservação das causas originais.
 - Gerenciamento automático de recursos.
+- Conversão entre DTOs e entidades.
+- Leitura de annotations e execução reflexiva.
+- Auditoria de operações válidas e inválidas.
+- Geração de relatório em componente dedicado.
+- Extensão de políticas de manutenção.
+- Substituição de tipos no contrato do horímetro.
+- Segregação de capacidades operacionais.
+- Uso do repositório via abstração no serviço.
+
+### Verificação em aberto
+
+A validação comparativa da segunda implementação de repositório permanece pendente. Os resultados registrados nesta documentação correspondem aos experimentos manuais confirmados.
 
 A introdução de testes automatizados será uma das próximas etapas do laboratório.
 
@@ -1537,13 +1968,14 @@ A introdução de testes automatizados será uma das próximas etapas do laborat
 - Ausência de mecanismos transacionais reais.
 - Thread Safety limitada às operações especificamente protegidas.
 - Infraestrutura externa simulada.
-- Ausência de observabilidade estruturada.
+- Ausência de observabilidade estruturada e de auditoria persistida.
+- Ausência de interceptação automática de operações auditáveis.
 
 Essas limitações são intencionais nesta etapa de aprendizagem e serão tratadas progressivamente.
 
 ---
 
-## 22. Contexto de aprendizagem
+## 25. Contexto de aprendizagem
 
 O projeto integra uma jornada de desenvolvimento profissional voltada à engenharia de software e ao desenvolvimento backend empresarial.
 
@@ -1555,7 +1987,7 @@ O objetivo não é apenas conhecer a sintaxe da linguagem, mas compreender os pr
 
 ---
 
-## 23. Autor
+## 26. Autor
 
 **Alcides Thiago**
 

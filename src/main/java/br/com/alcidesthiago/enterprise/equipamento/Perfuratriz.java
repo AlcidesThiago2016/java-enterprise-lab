@@ -1,6 +1,8 @@
 package br.com.alcidesthiago.enterprise.equipamento;
 
-public class Perfuratriz extends Equipamento {
+import br.com.alcidesthiago.enterprise.operacao.OperacaoPerfuracao;
+
+public class Perfuratriz extends Equipamento implements OperacaoPerfuracao {
 
     public Perfuratriz(
         Long id,
@@ -15,5 +17,10 @@ public class Perfuratriz extends Equipamento {
     @Override
     public String descricaoOperacional(){
         return "Equipamento utilizado para perfuração";
+    }
+
+    @Override
+    public String simularPerfuracao() {
+        return getNome() + "- Executando Perfuração";
     }
 }

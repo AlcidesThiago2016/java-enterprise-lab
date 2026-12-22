@@ -1,6 +1,8 @@
 package br.com.alcidesthiago.enterprise.equipamento;
 
-public class Caminhao extends Equipamento {
+import br.com.alcidesthiago.enterprise.operacao.OperacaoTransporte;
+
+public class Caminhao extends Equipamento implements OperacaoTransporte {
 
     public Caminhao(
         Long id,
@@ -15,5 +17,10 @@ public class Caminhao extends Equipamento {
     @Override
     public String descricaoOperacional(){
         return "Veiculo utilizado para transporte";
+    }
+
+    @Override
+    public String simularTransporte() {
+        return getNome() + " - Transportando materiais";
     }
 }

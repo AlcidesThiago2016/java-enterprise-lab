@@ -1,6 +1,8 @@
 package br.com.alcidesthiago.enterprise.equipamento;
 
 import br.com.alcidesthiago.enterprise.exception.InvalidHourMeterException;
+import br.com.alcidesthiago.enterprise.maintenance.MaintenanceStrategy;
+import br.com.alcidesthiago.enterprise.maintenance.StandardMaintenanceStrategy;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -20,13 +22,34 @@ public class Equipamento {
     private LocalDate dataUltimaManutencao;
     private int intervaloManutencaoDias = 30;
     private double intervaloManutencaoHoras = 500.;
+    private final MaintenanceStrategy maintenanceStrategy;
 
 
     public Equipamento(Long id, String nome, String modelo, String fabricante, Double horimetro) {
-        this(id, nome, modelo, fabricante, horimetro, null);
+        this(id, nome, modelo, fabricante, horimetro, null, new StandardMaintenanceStrategy());
     }
 
-    public Equipamento(Long id, String nome, String modelo, String fabricante, Double horimetro, Motor motor) {
+    public Equipamento(
+        Long id,
+        String nome,
+        String modelo,
+        String fabricante,
+        Double horimetro,
+        MaintenanceStrategy maintenanceStrategy) {
+
+        this(
+            id,
+            nome,
+            modelo,
+            fabricante,
+            horimetro,
+            null,
+            maintenanceStrategy
+        );
+    }
+
+    public Equipamento(Long id, String nome, String modelo, String fabricante, Double horimetro, Motor motor,
+    MaintenanceStrategy maintenanceStrategy) {
 
         if (horimetro <= 0) {
             throw new IllegalArgumentException("Horímetro não pode ser negativo");
@@ -39,6 +62,8 @@ public class Equipamento {
         this.status = StatusEquipamento.ATIVO;
         this.horimetro = horimetro;
         this.motor = motor;
+        
+        this.maintenanceStrategy = Objects.requireNonNull(maintenanceStrategy);
     }
     
     public void ativar() {
@@ -76,7 +101,7 @@ public class Equipamento {
     
     public Optional<LocalDate> calcularProximaManutencao(){
         return  Optional.ofNullable(this.dataUltimaManutencao)
-            .map(data -> data.plusDays(intervaloManutencaoDias));
+            .map(data -> data.plusDays(maintenanceStrategy.getIntervaloDias()));
     }
     
     public Optional<Long> calcularDiasRestantes(){
@@ -92,7 +117,7 @@ public class Equipamento {
     }
     
     public double calcularHorasRestantes(){
-        return intervaloManutencaoHoras - calcularHorasTrabalhadas();
+        return maintenanceStrategy.getIntervaloHoras() - calcularHorasTrabalhadas();
     }
     
     public boolean isManutencaoPendente(){
@@ -143,7 +168,23 @@ public class Equipamento {
     public Long getId() {
         return id;
     }
-    
+
+    public String getModelo() {
+        return modelo;
+    }
+
+    public void setModelo(String modelo) {
+        this.modelo = modelo;
+    }
+
+    public String getFabricante() {
+        return fabricante;
+    }
+
+    public void setFabricante(String fabricante) {
+        this.fabricante = fabricante;
+    }
+
     public LocalDate getDataUltimaManutencao() {
         return  dataUltimaManutencao;
     }

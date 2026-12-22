@@ -1,5 +1,12 @@
 package br.com.alcidesthiago.enterprise;
 
+import br.com.alcidesthiago.enterprise.annotation.Auditable;
+import br.com.alcidesthiago.enterprise.annotation.BusinessService;
+import br.com.alcidesthiago.enterprise.audit.AuditExecutor;
+import br.com.alcidesthiago.enterprise.dto.EquipmentRequest;
+import br.com.alcidesthiago.enterprise.dto.EquipmentResponse;
+import br.com.alcidesthiago.enterprise.dto.HourMeterUpdateRequest;
+import br.com.alcidesthiago.enterprise.equipamento.Caminhao;
 import br.com.alcidesthiago.enterprise.equipamento.Equipamento;
 import br.com.alcidesthiago.enterprise.equipamento.Perfuratriz;
 import br.com.alcidesthiago.enterprise.equipamento.StatusEquipamento;
@@ -8,13 +15,23 @@ import br.com.alcidesthiago.enterprise.exception.EquipmentNotFoundException;
 import br.com.alcidesthiago.enterprise.exception.InvalidHourMeterException;
 import br.com.alcidesthiago.enterprise.exception.RepositoryException;
 import br.com.alcidesthiago.enterprise.infrastructure.DatabaseConnection;
+import br.com.alcidesthiago.enterprise.maintenance.GeneratorMaintenanceStrategy;
+import br.com.alcidesthiago.enterprise.maintenance.StandardMaintenanceStrategy;
+import br.com.alcidesthiago.enterprise.maintenance.TruckMaintenanceStrategy;
+import br.com.alcidesthiago.enterprise.mapper.EquipmentMapper;
+import br.com.alcidesthiago.enterprise.operacao.OperacaoPerfuracao;
+import br.com.alcidesthiago.enterprise.operacao.OperacaoTransporte;
+import br.com.alcidesthiago.enterprise.report.MaintenanceReportGenerator;
+import br.com.alcidesthiago.enterprise.repository.EquipmentRepository;
 import br.com.alcidesthiago.enterprise.repository.Repository;
 import br.com.alcidesthiago.enterprise.service.EquipmentService;
 import br.com.alcidesthiago.enterprise.tasks.*;
 import br.com.alcidesthiago.enterprise.service.EquipamentHoursService;
 
+import java.lang.reflect.Method;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -363,7 +380,87 @@ public class Main {
         testarEquipmentService();
         testarExceptionChaining();
         testarTryWithResources();
+        testarDTOMapper();
+        testarAnnotationReflection();
+        testarAuditoria();
+        testarSRP();
+        testarOCP();
+        testarLSP();
+        testarISP();
+        testarDIP();
 
+    }
+
+    private static void testarDIP() {
+        System.out.println("--------------------");
+        System.out.println("TESTE DEPENDENCY INVERSION PRINCIPLE");
+
+        EquipmentRepository<Equipamento> repository =
+            new Repository<>();
+
+        EquipmentService service =
+            new EquipmentService(repository);
+
+        Equipamento equipamento = new Equipamento(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1000.0
+        );
+
+        service.cadastrar(equipamento);
+
+        service.atualizarHorimetro(1L, 1500.0);
+
+        Equipamento encontrado = service.buscarPorId(1L);
+
+        System.out.println(
+            "Equipamento: " + encontrado.getNome()
+        );
+
+        System.out.println(
+            "Horimetro: " + encontrado.getHorimetro()
+        );
+
+        System.out.println(
+            "Total: " + service.listarTodos().size()
+        ); 
+    }
+
+    private static void testarISP() {
+        System.out.println("--------------------");
+        System.out.println("TESTE INTERFACE SEGREGATION PRINCIPLE");
+
+        OperacaoPerfuracao perfuratriz = new Perfuratriz(
+            1L,
+            "SANY SR180",
+            "SR180",
+            "SANY",
+            2500.0
+        );
+
+        OperacaoTransporte caminhao = new Caminhao(
+            2L,
+            "VW 26220",
+            "26220",
+            "Volkswagen",
+            5000.0
+        );
+
+        executarPerfuracao(perfuratriz);
+
+        executarTransporte(caminhao);
+    }
+
+    public static void executarPerfuracao(
+        OperacaoPerfuracao equipamentos) {
+        System.out.println(equipamentos.simularPerfuracao());
+    }
+    
+    public static void executarTransporte(
+        OperacaoTransporte equipamentos) {
+        System.out.println(equipamentos.simularTransporte());
     }
 
     private static void testarDebugging(){
@@ -536,5 +633,310 @@ public class Main {
             System.out.println("Erro: " + e.getMessage());
         }
         System.out.println("Operação finalizada.");
+    }
+    
+    private static void testarDTOMapper(){
+
+        System.out.println("--------------------");
+        System.out.println("TESTAR DTO E MAPPER");
+        
+        Repository<Equipamento> repository =
+            new Repository<>();
+        
+        EquipmentService service = new EquipmentService(repository);
+
+        EquipmentRequest request = new EquipmentRequest(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1250.0
+        );
+        
+        Equipamento equipamento = EquipmentMapper.toEntity(request);
+        
+        service.cadastrar(equipamento);
+
+        HourMeterUpdateRequest update = new HourMeterUpdateRequest(1500.0);
+        
+        service.atualizarHorimetro(1L, update.horimetro());
+        
+        Equipamento equipamentoAtualizado = service.buscarPorId(1L);
+        
+        EquipmentResponse response = EquipmentMapper.toResponse(equipamentoAtualizado);
+
+        System.out.println("Request: " + request);
+        System.out.println("Response: " + response);
+        System.out.println("Nome: " + response.nome());
+        System.out.println("Horimetro: " + response.horimetro());
+    }
+
+    private static void testarAnnotationReflection() {
+        System.out.println("--------------------");
+        System.out.println("TESTE ANNOTATIONS E REFLECTION");
+
+        Class<EquipmentService> classe = EquipmentService.class;
+
+        System.out.println("Classe: " + classe.getSimpleName());
+        
+        if (classe.isAnnotationPresent(
+            BusinessService.class)) {
+            
+            BusinessService annotation =
+                classe.getAnnotation(BusinessService.class);
+
+            System.out.println("Servico: " + annotation.value());
+        }
+        
+        for(Method method : classe.getDeclaredMethods()){
+            
+            if (method.isAnnotationPresent(Auditable.class)) {
+                Auditable annotation = method.getAnnotation(Auditable.class);
+
+                System.out.println("Method: " + method.getName());
+                System.out.println("Acao: " + annotation.action());
+                
+                System.out.println("----------------");
+            }
+        }
+    }
+
+    private static void testarAuditoria() {
+
+        System.out.println("--------------------");
+        System.out.println("TESTE AUDITORIA");
+
+        Repository<Equipamento> repository =
+            new Repository<>();
+
+        EquipmentService service =
+            new EquipmentService(repository);
+
+        Equipamento equipamento = new Equipamento(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1250.0
+        );
+
+        AuditExecutor.executar(
+            service,
+            "cadastrar",
+            new Class<?>[] {Equipamento.class},
+            equipamento
+        );
+
+        AuditExecutor.executar(
+            service,
+            "atualizarHorimetro",
+            new Class<?>[] {Long.class, double.class},
+            1L,
+            1500.0
+        );
+
+        try {
+
+            AuditExecutor.executar(
+                service,
+                "atualizarHorimetro",
+                new Class<?>[] {Long.class, double.class},
+                1L,
+                500.0
+            );
+
+        } catch (InvalidHourMeterException e) {
+
+            System.out.println("Erro tratado: "
+                + e.getMessage());
+        }
+
+        System.out.println("Horimetro final: "
+            + service.buscarPorId(1L).getHorimetro());
+    }
+    
+    private static void testarSRP(){
+        
+        System.out.println("--------------------");
+        System.out.println("TESTE SRP{");
+        
+        Repository<Equipamento> repository =
+            new Repository<>();
+        
+        EquipmentService service =
+            new EquipmentService(repository);
+        
+        Equipamento equipamento1 = new Equipamento(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            750.0
+        );
+        
+        Equipamento equipamento2 = new Equipamento(
+            2L,
+            "SANY SR180",
+            "SR180",
+            "SANY",
+            2500.0
+        );
+        
+        service.cadastrar(equipamento1);
+        service.cadastrar(equipamento2);
+        
+        service.registrarManutencao(1L);
+        
+        service.atualizarHorimetro(1L, 1250.0);
+
+        MaintenanceReportGenerator generator = new MaintenanceReportGenerator();
+        
+        String relatorio = generator.gerar(
+            service.listarTodos()
+        );
+
+        System.out.println(relatorio);
+    }
+    
+    public static void testarOCP(){
+
+        System.out.println("--------------------");
+        System.out.println("TESTE OCP E STRATEGY");
+
+        Equipamento perfuratriz = new Equipamento(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1000.0,
+            new StandardMaintenanceStrategy()
+        );
+
+        Equipamento caminhao = new Equipamento(
+            2L,
+            "VW 26220",
+            "26220",
+            "Volkswagen",
+            1000.0,
+            new TruckMaintenanceStrategy()
+        );
+        
+        Equipamento gerador = new Equipamento(
+            3L,
+            "Gerador 150 KVA",
+            "150 KVA",
+            "Stemac",
+            1000.0,
+            new GeneratorMaintenanceStrategy()
+        );
+        
+        perfuratriz.registrarManutencao();
+        caminhao.registrarManutencao();
+        gerador.registrarManutencao();
+        
+        perfuratriz.atualizarHorimetro(1300.0);
+        caminhao.atualizarHorimetro(1300.0);
+        gerador.atualizarHorimetro(1300.0);
+
+        List<Equipamento> equipamentos = List.of(perfuratriz, caminhao, gerador);
+        
+        for (Equipamento equipamento : equipamentos) {
+            System.out.println("O equipamento: " + equipamento.getNome());
+
+            System.out.println("Horas Trabalhadas: " + equipamento.calcularHorasTrabalhadas());
+
+            System.out.println("Horas restantes: " + equipamento.calcularHorasRestantes());
+
+            System.out.println("Manutenção pendente: " + equipamento.isManutencaoPendente());
+
+            System.out.println("---------------------------");
+        }
+    }
+    
+    public static void validarContratoHorimetro(
+        Equipamento equipamento) {
+
+        System.out.println("--------------------");
+        System.out.println("Equipamento: " + equipamento.getNome());
+
+        System.out.println(
+            "Tipo: " + equipamento.getClass().getSimpleName()
+        );
+
+        System.out.println(
+            "Horimetro Inicial: " + equipamento.getHorimetro()
+        );
+        
+        equipamento.atualizarHorimetro(1500.0);
+
+        System.out.println(
+            "Horimetro Atualizado: " + equipamento.getHorimetro()
+        );
+        
+        if(equipamento.getHorimetro() != 1500.0){
+            throw new IllegalStateException(
+                "Contrado violado: atualizacao incorreta"
+            );
+        }
+        
+        try {
+            equipamento.atualizarHorimetro(1000.0);
+            
+            throw  new IllegalStateException(
+                "Contrato violado: reducao permitida"
+            );
+        } catch (InvalidHourMeterException e){
+            System.out.println("Erro esperado: " + e.getMessage());
+        }
+        
+        if (equipamento.getHorimetro() != 1500.0) {
+            throw new  IllegalStateException(
+                "Contrato violado: horimetro alterado indevidamente"
+            );
+        }
+
+        System.out.println(
+            "Horimetro final: " + equipamento.getHorimetro()
+        );
+
+        System.out.println("Contrato respeitado!");
+    }
+    
+    public static void testarLSP(){
+
+        System.out.println("--------------------");
+        System.out.println("TESTE LISKOV SUBSTITUTION PRINCIPLE");
+        
+        Equipamento equipamento = new Equipamento(
+            1L,
+            "EM800/30",
+            "EM800",
+            "CZM",
+            1000.0
+        );
+        
+        Equipamento perfuratriz = new Perfuratriz(
+            2L,
+            "SANY SR180",
+            "SR180",
+            "SANY",
+            1000.0
+        );
+
+        Equipamento caminhao = new Caminhao(
+            3L,
+            "VW 26220",
+            "26220",
+            "Volkswagen",
+            1000.0
+        );
+
+        List<Equipamento> equipamentos = List.of(
+            equipamento,
+            perfuratriz,
+            caminhao
+        );
+
+        equipamentos.forEach(Main::validarContratoHorimetro);
     }
 }

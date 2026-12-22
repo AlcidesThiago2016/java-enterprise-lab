@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
-public class Repository <T extends Equipamento>{
+public class Repository <T extends Equipamento> implements EquipmentRepository<T>{
     
     private final Map<Long , T> registros = new ConcurrentHashMap<>();
     
@@ -29,6 +29,7 @@ public class Repository <T extends Equipamento>{
         return  Optional.ofNullable(registros.get(id));
     }
     
+    @Override
     public List<T> listAll() {
         return registros.values()
             .stream()
@@ -57,6 +58,7 @@ public class Repository <T extends Equipamento>{
             ).reversed()).toList();
    }
    
+   @Override
    public T findByIdOrThrow(Long id) {
         return findById(id)
             .orElseThrow(
@@ -64,6 +66,7 @@ public class Repository <T extends Equipamento>{
             );
    }
    
+   @Override
    public void saveOrThrow(T equipamento) {
         if (!saveIfAbsent(equipamento)) {
             throw  new DuplicateEquipmentException(equipamento.getId());
