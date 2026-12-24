@@ -34,6 +34,7 @@ public class ListEquipmentRepository <T extends Equipamento> implements Equipmen
             .filter(e -> Objects.equals(e.getId(), id))
             .findFirst()
             .orElseThrow(
+                () -> new EquipmentNotFoundException(id)
             );
     }
 

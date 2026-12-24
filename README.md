@@ -4,6 +4,8 @@
 ![Maven](https://img.shields.io/badge/Maven-Build-red)
 ![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Layered-green)
+![JUnit](https://img.shields.io/badge/JUnit-5-green)
+![Mockito](https://img.shields.io/badge/Mockito-Testes-green)
 
 Laboratório prático de desenvolvimento backend com Java 21, orientado à consolidação de fundamentos da linguagem, engenharia de software, arquitetura, concorrência, tratamento de exceções, princípios SOLID, padrões de projeto e boas práticas de desenvolvimento aplicadas a cenários empresariais.
 
@@ -70,10 +72,10 @@ Atualmente, o projeto utiliza Java puro, sem dependência de frameworks de aplic
 | Clean Code | Praticado incrementalmente |
 | Strategy Pattern | Implementado e validado |
 | Abstração de repositório (DIP) | Implementada e validada com o repositório original |
-| Segundo repositório (ArrayList) | Exercício proposto; validação comparativa pendente |
+| Segundo repositório (ArrayList) | Implementado; cenários de contrato exercitados com testes |
 | Gerenciamento de recursos | Implementado em simulação |
-| Testes automatizados | Planejado |
-| Spring Boot | Planejado |
+| Testes automatizados | JUnit 5 e Mockito — 23 testes aprovados em 24/12/2026 |
+| Spring Boot | Próxima etapa |
 | Persistência de dados | Planejado |
 | Arquitetura avançada | Planejado |
 
@@ -95,6 +97,9 @@ Atualmente, o projeto utiliza Java puro, sem dependência de frameworks de aplic
 | Java Exception API | Tratamento e propagação de falhas |
 | Java Records | Representação de DTOs |
 | Java Reflection API | Inspeção de annotations e execução de métodos |
+| JUnit Jupiter 5 | Testes automatizados e parametrizados |
+| Mockito | Simulação de dependências e verificação de interações |
+| Maven Surefire 3.5.4 | Execução dos testes no Maven |
 
 ---
 
@@ -111,7 +116,7 @@ flowchart TD
     B --> I[EquipmentRepository - Interface]
     D[Repository] -. realiza contrato .-> I
     D --> E[ConcurrentHashMap]
-    L[ListEquipmentRepository - validação pendente] -. realiza contrato .-> I
+    L[ListEquipmentRepository] -. realiza contrato .-> I
     L --> AL[ArrayList]
     C --> S[MaintenanceStrategy]
     ST[Estratégias concretas] -. implementam .-> S
@@ -170,78 +175,90 @@ A arquitetura atual representa uma etapa de aprendizado e ainda não constitui u
 java-enterprise-lab
 │
 ├── src
-│   └── main
+│   ├── main
+│   │   └── java
+│   │       └── br.com.alcidesthiago.enterprise
+│   │           │
+│   │           ├── equipamento
+│   │           │   ├── Equipamento.java
+│   │           │   ├── Perfuratriz.java
+│   │           │   ├── Caminhao.java
+│   │           │   ├── Motor.java
+│   │           │   └── StatusEquipamento.java
+│   │           │
+│   │           ├── repository
+│   │           │   ├── EquipmentRepository.java
+│   │           │   ├── Repository.java
+│   │           │   └── ListEquipmentRepository.java
+│   │           │
+│   │           ├── maintenance
+│   │           │   ├── MaintenanceStrategy.java
+│   │           │   ├── StandardMaintenanceStrategy.java
+│   │           │   ├── DrillingMaintenanceStrategy.java
+│   │           │   ├── TruckMaintenanceStrategy.java
+│   │           │   └── GeneratorMaintenanceStrategy.java
+│   │           │
+│   │           ├── operacao
+│   │           │   ├── OperacaoPerfuracao.java
+│   │           │   └── OperacaoTransporte.java
+│   │           │
+│   │           ├── dto
+│   │           │   ├── EquipmentRequest.java
+│   │           │   ├── EquipmentResponse.java
+│   │           │   └── HourMeterUpdateRequest.java
+│   │           │
+│   │           ├── mapper
+│   │           │   └── EquipmentMapper.java
+│   │           │
+│   │           ├── annotation
+│   │           │   ├── BusinessService.java
+│   │           │   └── Auditable.java
+│   │           │
+│   │           ├── audit
+│   │           │   └── AuditExecutor.java
+│   │           │
+│   │           ├── report
+│   │           │   └── MaintenanceReportGenerator.java
+│   │           │
+│   │           ├── service
+│   │           │   ├── EquipmentService.java
+│   │           │   └── EquipamentHoursService.java
+│   │           │
+│   │           ├── tasks
+│   │           │   ├── MaintenanceTask.java
+│   │           │   ├── MonitoringTask.java
+│   │           │   ├── HourUpdateTask.java
+│   │           │   ├── AtomicCounter.java
+│   │           │   └── EquipamentRegistrationTask.java
+│   │           │
+│   │           ├── exception
+│   │           │   ├── InvalidHourMeterException.java
+│   │           │   ├── EquipmentNotFoundException.java
+│   │           │   ├── DuplicateEquipmentException.java
+│   │           │   └── RepositoryException.java
+│   │           │
+│   │           ├── infrastructure
+│   │           │   └── DatabaseConnection.java
+│   │           │
+│   │           └── Main.java
+│   │
+│   └── test
 │       └── java
 │           └── br.com.alcidesthiago.enterprise
-│               │
 │               ├── equipamento
-│               │   ├── Equipamento.java
-│               │   ├── Perfuratriz.java
-│               │   ├── Caminhao.java
-│               │   ├── Motor.java
-│               │   └── StatusEquipamento.java
-│               │
-│               ├── repository
-│               │   ├── EquipmentRepository.java
-│               │   ├── Repository.java
-│               │   └── ListEquipmentRepository.java*
-│               │
+│               │   └── EquipamentoTest.java
 │               ├── maintenance
-│               │   ├── MaintenanceStrategy.java
-│               │   ├── StandardMaintenanceStrategy.java
-│               │   ├── DrillingMaintenanceStrategy.java
-│               │   ├── TruckMaintenanceStrategy.java
-│               │   └── GeneratorMaintenanceStrategy.java
-│               │
-│               ├── operacao
-│               │   ├── OperacaoPerfuracao.java
-│               │   └── OperacaoTransporte.java
-│               │
-│               ├── dto
-│               │   ├── EquipmentRequest.java
-│               │   ├── EquipmentResponse.java
-│               │   └── HourMeterUpdateRequest.java
-│               │
-│               ├── mapper
-│               │   └── EquipmentMapper.java
-│               │
-│               ├── annotation
-│               │   ├── BusinessService.java
-│               │   └── Auditable.java
-│               │
-│               ├── audit
-│               │   └── AuditExecutor.java
-│               │
-│               ├── report
-│               │   └── MaintenanceReportGenerator.java
-│               │
-│               ├── service
-│               │   ├── EquipmentService.java
-│               │   └── EquipamentHoursService.java
-│               │
-│               ├── tasks
-│               │   ├── MaintenanceTask.java
-│               │   ├── MonitoringTask.java
-│               │   ├── HourUpdateTask.java
-│               │   ├── AtomicCounter.java
-│               │   └── EquipamentRegistrationTask.java
-│               │
-│               ├── exception
-│               │   ├── InvalidHourMeterException.java
-│               │   ├── EquipmentNotFoundException.java
-│               │   ├── DuplicateEquipmentException.java
-│               │   └── RepositoryException.java
-│               │
-│               ├── infrastructure
-│               │   └── DatabaseConnection.java
-│               │
-│               └── Main.java
+│               │   └── MaintenanceStrategyTest.java
+│               ├── repository
+│               │   └── EquipmentRepositoryTest.java
+│               └── service
+│                   └── EquipmentServiceTest.java
 │
 ├── pom.xml
 └── README.md
 ```
 
-A estrutura representa a organização lógica dos principais componentes desenvolvidos e do exercício de extensão indicado com asterisco (*). A criação ou execução comparativa de ListEquipmentRepository ainda não foi confirmada. A padronização definitiva dos pacotes, nomes de classes e separação dos experimentos permanece como atividade de evolução.
+A estrutura representa a organização lógica dos principais componentes desenvolvidos, incluindo as classes de testes automatizados. A padronização definitiva dos pacotes, nomes de classes e separação dos experimentos permanece como atividade de evolução.
 
 ---
 
@@ -1520,7 +1537,7 @@ Total: 1
 
 O teste confirmou a operação do serviço utilizando a abstração com o repositório original.
 
-A segunda implementação, ListEquipmentRepository, foi proposta utilizando ArrayList para estudo da substituição de dependências. A execução comparativa com as duas implementações ainda aguarda confirmação; o armazenamento principal permanece ConcurrentHashMap.
+A segunda implementação, ListEquipmentRepository, utiliza ArrayList para estudar a substituição de dependências. Os testes de contrato exercitam as implementações em memória, incluindo cadastro, duplicidade e consulta de identificador inexistente. O armazenamento principal permanece ConcurrentHashMap; a alternativa com ArrayList não implica segurança concorrente.
 
 ### Padrões e práticas de design
 
@@ -1545,7 +1562,7 @@ A segunda implementação, ListEquipmentRepository, foi proposta utilizando Arra
 - Exceções específicas de domínio.
 - Refatoração incremental com preservação de comportamento.
 
-A padronização completa de nomenclaturas, a redução da classe Main e a cobertura por testes automatizados permanecem como atividades futuras.
+A padronização completa de nomenclaturas, a redução da classe Main e a ampliação e medição da cobertura de testes permanecem como atividades futuras.
 
 ---
 
@@ -1684,7 +1701,8 @@ A padronização completa de nomenclaturas, a redução da classe Main e a cober
 - [x] Annotations personalizadas
 - [x] Reflection
 - [x] Auditoria manual de operações
-- [ ] Validação comparativa com ListEquipmentRepository
+- [x] Testes básicos de contrato com ListEquipmentRepository
+- [ ] Confirmação dos casos adicionais de contagem de manutenções pendentes
 - [ ] Refatoração e padronização completa de Clean Code
 - [ ] Outros Design Patterns (Factory, Singleton, Decorator e Facade)
 - [ ] Clean Architecture
@@ -1709,13 +1727,15 @@ A padronização completa de nomenclaturas, a redução da classe Main e a cober
 
 ### Testes e qualidade
 
-- [ ] JUnit 5 — próxima etapa
-- [ ] Arrange, Act, Assert (AAA)
-- [ ] Assertions e assertThrows()
-- [ ] Ciclo de vida dos testes
-- [ ] Testes parametrizados
-- [ ] Mockito
-- [ ] Testes unitários
+- [x] JUnit 5
+- [x] Arrange, Act, Assert (AAA)
+- [x] Assertions e assertThrows()
+- [x] Ciclo de vida dos testes com @BeforeEach
+- [x] Testes parametrizados com @CsvSource e @MethodSource
+- [x] Mockito
+- [x] Testes unitários de domínio e serviço
+- [x] Testes de contrato de repositório em memória
+- [x] Simulação de dependências e verificação de interações
 - [ ] Testes de integração
 - [ ] Testcontainers
 - [ ] Testes de concorrência
@@ -1837,9 +1857,8 @@ flowchart TD
     G --> Q[HTTP, DTOs, Annotations e Reflection]
     Q --> R[SOLID, Clean Code e Strategy]
     R --> H[JUnit 5 - testes iniciais]
-    H --> I[Spring Boot e APIs REST]
     H --> U[Mockito e testes automatizados]
-    I --> U
+    U --> I[Spring Boot e APIs REST]
     I --> J[PostgreSQL e Persistencia]
     J --> K[Seguranca]
     K --> L[Arquitetura de Software]
@@ -1849,13 +1868,13 @@ flowchart TD
     O --> P[Inteligencia Artificial]
 ```
 
-A sequência poderá ser ajustada conforme a evolução dos estudos e dos conteúdos apresentados no bootcamp. A próxima etapa combina os primeiros testes com JUnit 5 e a introdução ao Spring Boot. Mockito e testes adicionais serão introduzidos conforme a evolução da aplicação.
+A sequência poderá ser ajustada conforme a evolução dos estudos e dos conteúdos apresentados no bootcamp. Com a primeira etapa de JUnit 5 e Mockito validada, a próxima etapa é introduzir Spring Boot, preservando as regras de negócio e os testes existentes. Novos testes serão adicionados ao longo da evolução.
 
 ### Próximo módulo — Spring Boot e APIs REST
 
 | Etapa | Conteúdo | Aplicação planejada |
 |---|---|---|
-| 1 | JUnit 5 | Testes das regras de horímetro e demais comportamentos do domínio |
+| 1 | JUnit 5 e Mockito | Etapa inicial validada: 23 testes aprovados |
 | 2 | Spring Boot e primeira API REST | Controllers para cadastro, consulta, atualização e manutenção |
 | 3 | Spring Data | Persistência com PostgreSQL e evolução do contrato de repositório |
 | 4 | Spring Security | Autenticação e autorização |
@@ -1916,6 +1935,14 @@ mvn -version
 mvn clean package
 ```
 
+### Executar os testes automatizados
+
+```bash
+mvn clean test
+```
+
+Os relatórios de testes são gerados em `target/surefire-reports`.
+
 ### Executar a aplicação
 
 ```bash
@@ -1928,7 +1955,7 @@ Também é possível executar a classe Main diretamente pelo IntelliJ IDEA.
 
 ## 24. Qualidade e validação
 
-Até o momento, os experimentos foram validados manualmente através da execução da aplicação e da comparação entre resultados esperados e observados.
+Os experimentos iniciais foram validados manualmente através da execução da aplicação e da comparação entre resultados esperados e observados. A partir da etapa de JUnit 5 e Mockito, parte das regras e contratos também passou a ser validada automaticamente.
 
 Os principais cenários incluem:
 
@@ -1951,11 +1978,47 @@ Os principais cenários incluem:
 - Segregação de capacidades operacionais.
 - Uso do repositório via abstração no serviço.
 
+### Testes automatizados — JUnit 5 e Mockito
+
+A suíte inicial organiza os testes em quatro classes, mantendo os testes separados do código de produção.
+
+| Classe | Foco | Execuções aprovadas |
+|---|---|---:|
+| EquipamentoTest | Regras de domínio, horímetro e manutenção preventiva | 10 |
+| MaintenanceStrategyTest | Políticas de manutenção e cenários parametrizados | 4 |
+| EquipmentRepositoryTest | Contrato de repositório em memória | 6 |
+| EquipmentServiceTest | Serviço com dependência simulada por Mockito | 3 |
+| **Total** | | **23** |
+
+A quantidade de testes do repositório é obtida pela diferença entre o total da suíte e as três outras classes confirmadas. Os testes parametrizados contabilizam cada cenário executado separadamente.
+
+**Conceitos aplicados:**
+
+- Arrange, Act, Assert (AAA).
+- Isolamento e preparação de estado antes de cada teste com @BeforeEach.
+- Assertions para valores, condições e exceções.
+- Verificação de atualização válida e rejeição de horímetro inferior, preservando o estado.
+- Testes de fronteira para manutenção preventiva.
+- Testes parametrizados com diferentes estratégias de manutenção.
+- Exercício do contrato do repositório com implementações em memória.
+- Simulação da dependência de EquipmentService com Mockito.
+- Injeção da dependência por construtor e verificação de interações.
+
+**Resultado da execução confirmada em 24/12/2026:**
+
+```text
+Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time: 2.122 s
+```
+
+O resultado representa 100% de aprovação dos testes executados, não 100% de cobertura de código. A cobertura ainda não foi medida.
+
 ### Verificação em aberto
 
-A validação comparativa da segunda implementação de repositório permanece pendente. Os resultados registrados nesta documentação correspondem aos experimentos manuais confirmados.
-
-A introdução de testes automatizados será uma das próximas etapas do laboratório.
+- Confirmar os dois cenários adicionais planejados de contagem de manutenções pendentes nas implementações de repositório. Se incluídos, a suíte deverá passar de 23 para 25 execuções; essa nova contagem ainda não foi confirmada.
+- Ampliar os testes conforme novas funcionalidades e adicionar métricas de cobertura.
+- Introduzir testes de integração quando a API REST e a persistência forem implementadas.
 
 ### Limitações atuais
 
@@ -1963,7 +2026,7 @@ A introdução de testes automatizados será uma das próximas etapas do laborat
 - Ausência de banco de dados real.
 - Ausência de API REST.
 - Ausência de autenticação e autorização.
-- Ausência de testes automatizados.
+- Cobertura de testes ainda não medida; testes de integração e infraestrutura real ainda não implementados.
 - Experimentos concentrados parcialmente na classe Main.
 - Ausência de mecanismos transacionais reais.
 - Thread Safety limitada às operações especificamente protegidas.

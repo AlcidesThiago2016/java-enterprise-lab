@@ -1,0 +1,4 @@
+br/com/alcidesthiago/enterprise/service/EquipmentServiceTest.class
+br/com/alcidesthiago/enterprise/maintenance/MaintenanceStrategyTest.class
+br/com/alcidesthiago/enterprise/repository/EquipmentRepositoryTest.class
+br/com/alcidesthiago/enterprise/equipamento/EquipamentoTest.class
